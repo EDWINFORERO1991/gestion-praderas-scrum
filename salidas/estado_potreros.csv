@@ -1,17 +1,17 @@
-potrero,rotacion,ultimo_descanso_dias,inicio_descanso,fecha_reingreso,epoca_descanso,clasificacion
-P1-R01PE,R01PE,38,2026-10-17,2026-11-24,lluviosa,Descanso Adecuado (Pastoreo Óptimo)
-P1-R02PE,R02PE,38,2026-10-13,2026-11-20,lluviosa,Descanso Adecuado (Pastoreo Óptimo)
-P1-R03PE,R03PE,36,2026-10-06,2026-11-11,lluviosa,Descanso Adecuado (Pastoreo Óptimo)
-P1-R04PE,R04PE,41,2026-10-14,2026-11-24,lluviosa,Descanso Adecuado (Pastoreo Óptimo)
-P2-R01PE,R01PE,38,2026-10-29,2026-12-06,lluviosa,Descanso Adecuado (Pastoreo Óptimo)
-P2-R02PE,R02PE,37,2026-10-26,2026-12-02,lluviosa,Descanso Adecuado (Pastoreo Óptimo)
-P2-R03PE,R03PE,36,2026-10-18,2026-11-23,lluviosa,Descanso Adecuado (Pastoreo Óptimo)
-P2-R04PE,R04PE,41,2026-10-26,2026-12-06,lluviosa,Descanso Adecuado (Pastoreo Óptimo)
-P3-R01PE,R01PE,36,2026-11-12,2026-12-18,lluviosa,Descanso Adecuado (Pastoreo Óptimo)
-P3-R02PE,R02PE,36,2026-11-08,2026-12-14,lluviosa,Descanso Adecuado (Pastoreo Óptimo)
-P3-R03PE,R03PE,36,2026-10-30,2026-12-05,lluviosa,Descanso Adecuado (Pastoreo Óptimo)
-P3-R04PE,R04PE,39,2026-11-09,2026-12-18,lluviosa,Descanso Adecuado (Pastoreo Óptimo)
-P4-R01PE,R01PE,36,2026-11-24,2026-12-30,lluviosa,Descanso Adecuado (Pastoreo Óptimo)
-P4-R02PE,R02PE,36,2026-11-20,2026-12-26,lluviosa,Descanso Adecuado (Pastoreo Óptimo)
-P4-R03PE,R03PE,36,2026-11-11,2026-12-17,lluviosa,Descanso Adecuado (Pastoreo Óptimo)
-P4-R04PE,R04PE,36,2026-11-24,2026-12-30,lluviosa,Descanso Adecuado (Pastoreo Óptimo)
+potrero,rotacion,ultimo_descanso_dias,inicio_descanso,fecha_reingreso,epoca_descanso,clasificacion,situacion,lote,desde,dias_en_descanso
+P1-R01PE,R01PE,38,2026-10-17,2026-11-24,lluviosa,Descanso Adecuado (Pastoreo Óptimo),En descanso,,2026-12-06,
+P1-R02PE,R02PE,38,2026-10-13,2026-11-20,lluviosa,Descanso Adecuado (Pastoreo Óptimo),En descanso,,2026-12-02,
+P1-R03PE,R03PE,36,2026-10-06,2026-11-11,lluviosa,Descanso Adecuado (Pastoreo Óptimo),En descanso,,2026-11-23,
+P1-R04PE,R04PE,41,2026-10-14,2026-11-24,lluviosa,Descanso Adecuado (Pastoreo Óptimo),En descanso,,2026-12-06,
+P2-R01PE,R01PE,38,2026-10-29,2026-12-06,lluviosa,Descanso Adecuado (Pastoreo Óptimo),En descanso,,2026-12-18,
+P2-R02PE,R02PE,37,2026-10-26,2026-12-02,lluviosa,Descanso Adecuado (Pastoreo Óptimo),En descanso,,2026-12-14,
+P2-R03PE,R03PE,36,2026-10-18,2026-11-23,lluviosa,Descanso Adecuado (Pastoreo Óptimo),En descanso,,2026-12-05,
+P2-R04PE,R04PE,41,2026-10-26,2026-12-06,lluviosa,Descanso Adecuado (Pastoreo Óptimo),En descanso,,2026-12-18,
+P3-R01PE,R01PE,36,2026-11-12,2026-12-18,lluviosa,Descanso Adecuado (Pastoreo Óptimo),En descanso,,2026-12-30,
+P3-R02PE,R02PE,36,2026-11-08,2026-12-14,lluviosa,Descanso Adecuado (Pastoreo Óptimo),En descanso,,2026-12-26,
+P3-R03PE,R03PE,36,2026-10-30,2026-12-05,lluviosa,Descanso Adecuado (Pastoreo Óptimo),En descanso,,2026-12-17,
+P3-R04PE,R04PE,39,2026-11-09,2026-12-18,lluviosa,Descanso Adecuado (Pastoreo Óptimo),En descanso,,2026-12-30,
+P4-R01PE,R01PE,36,2026-11-24,2026-12-30,lluviosa,Descanso Adecuado (Pastoreo Óptimo),Ocupado,L-R01,2026-12-30,
+P4-R02PE,R02PE,36,2026-11-20,2026-12-26,lluviosa,Descanso Adecuado (Pastoreo Óptimo),Ocupado,L-R02,2026-12-26,
+P4-R03PE,R03PE,36,2026-11-11,2026-12-17,lluviosa,Descanso Adecuado (Pastoreo Óptimo),Ocupado,L-R03,2026-12-17,
+P4-R04PE,R04PE,36,2026-11-24,2026-12-30,lluviosa,Descanso Adecuado (Pastoreo Óptimo),Ocupado,L-R04,2026-12-30,

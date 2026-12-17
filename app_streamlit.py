@@ -10,13 +10,14 @@ from datetime import date
 from pathlib import Path
 
 import pandas as pd
+import pydeck as pdk
 import streamlit as st
 
 RAIZ = Path(__file__).parent
 sys.path.insert(0, str(RAIZ / "src"))
 
 from praderas import parametros as P  # noqa: E402
-from praderas import pradera, seguimiento  # noqa: E402
+from praderas import mapa, pradera, seguimiento  # noqa: E402
 from praderas.datos import cargar_dataset, cargar_tabla  # noqa: E402
 from praderas.motor import evaluar  # noqa: E402
 
@@ -60,6 +61,56 @@ def vista_sprint(tabla_bd: pd.DataFrame, metricas: dict, cambios: pd.DataFrame, 
     st.markdown("**Recomendaciones para la Sprint Review y la Retrospectiva**")
     for reco in seguimiento.recomendaciones(metricas, tabla_bd, abiertos):
         st.write("• " + reco)
+
+
+def bateria_html(rotacion: str, dias: float, nivel: float, clasificacion: str) -> str:
+    """Barra tipo batería de celular: se llena hasta el mínimo de descanso de la época."""
+    r, g, b = mapa.COLOR_RGB.get(clasificacion, mapa.COLOR_SIN_DATO)
+    return (
+        f"<div style='margin:4px 0'><b>{rotacion}</b> · {dias:.1f} días"
+        f"<div style='display:flex;align-items:center;gap:3px'>"
+        f"<div style='width:180px;height:18px;border:2px solid #555;border-radius:4px;padding:1px'>"
+        f"<div style='width:{nivel*100:.0f}%;height:100%;background:rgb({r},{g},{b});border-radius:2px'></div>"
+        f"</div><div style='width:4px;height:8px;background:#555;border-radius:1px'></div>"
+        f"<span style='font-size:0.8em;margin-left:6px'>{nivel*100:.0f} % del mínimo</span></div></div>"
+    )
+
+
+def vista_mapa(rotaciones: pd.DataFrame, potreros: pd.DataFrame, fecha_referencia: date):
+    st.subheader("Mapa semaforizado del descanso")
+    eleccion = st.radio("Ver el color", ["Por rotación", "Por potrero"], horizontal=True)
+    vista = mapa.VISTA_ROTACION if eleccion == "Por rotación" else mapa.VISTA_POTRERO
+    capa = mapa.colorear(mapa.cargar_geojson(DATOS / "potreros_pg01.geojson"), potreros, rotaciones, vista)
+    perimetro = mapa.cargar_geojson(DATOS / "perimetro_pg01.geojson")
+    lat, lon = mapa.centro_mapa(capa)
+    etiquetas = [{"texto": f["properties"]["potrero"].replace("PE", ""),
+                  "posicion": f["properties"]["centroide"]} for f in capa["features"]]
+
+    capas = [
+        pdk.Layer("GeoJsonLayer", perimetro, stroked=True, filled=False,
+                  get_line_color=[60, 60, 60], line_width_min_pixels=2),
+        pdk.Layer("GeoJsonLayer", capa, pickable=True, stroked=True, filled=True,
+                  get_fill_color="properties.color", get_line_color=[255, 255, 255],
+                  line_width_min_pixels=1, auto_highlight=True),
+        pdk.Layer("TextLayer", etiquetas, get_position="posicion", get_text="texto",
+                  get_size=12, get_color=[20, 20, 20]),
+    ]
+    tooltip = {"html": (
+        "<b>{potrero}</b> · rotación {rotacion}<br/>"
+        "Área del polígono: {area_poligono_ha} ha<br/>"
+        "Último descanso: {descanso_dias} días (reingreso {fecha_reingreso})<br/>"
+        "Potrero: {clasificacion_potrero}<br/>"
+        "Rotación: {descanso_rotacion_dias} días · {clasificacion_rotacion}")}
+    st.pydeck_chart(pdk.Deck(layers=capas, tooltip=tooltip, map_style="light",
+                             initial_view_state=pdk.ViewState(latitude=lat, longitude=lon, zoom=13.5)))
+    st.caption("🔴 Descanso Insuficiente (sobrepastoreo) · 🟢 Adecuado · 🟡 Excesivo (subpastoreo) · "
+               "⚪ Sin dato. Pase el cursor por un potrero para ver su detalle.")
+
+    st.markdown("**Batería de descanso por rotación** (llena = alcanzó el mínimo de la época)")
+    for fila in rotaciones.itertuples():
+        nivel = mapa.nivel_bateria(fila.descanso_promedio_dias, fecha_referencia)
+        st.markdown(bateria_html(fila.rotacion, fila.descanso_promedio_dias, nivel, fila.clasificacion),
+                    unsafe_allow_html=True)
 
 
 def vista_pradera(rotaciones: pd.DataFrame, potreros: pd.DataFrame):
@@ -107,9 +158,11 @@ def main():
     st.sidebar.caption(f"Época: {P.epoca(fecha_referencia)}")
     resultados, potreros, rotaciones, tabla_bd, metricas, cambios, impedimentos = cargar_todo(fecha_referencia)
 
-    pestana_sprint, pestana_pradera, pestana_registros = st.tabs(["Sprint", "Pradera", "Registros"])
+    pestana_sprint, pestana_mapa, pestana_pradera, pestana_registros = st.tabs(["Sprint", "Mapa", "Pradera", "Registros"])
     with pestana_sprint:
         vista_sprint(tabla_bd, metricas, cambios, impedimentos)
+    with pestana_mapa:
+        vista_mapa(rotaciones, potreros, fecha_referencia)
     with pestana_pradera:
         vista_pradera(rotaciones, potreros)
     with pestana_registros:

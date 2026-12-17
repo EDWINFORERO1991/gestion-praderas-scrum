@@ -19,7 +19,7 @@ Tiene dos módulos:
 ```bash
 pip install -r requirements.txt
 python main.py                 # corre los dos módulos y guarda los resultados en salidas/
-python -m pytest               # 187 pruebas: 60 unitarias y 127 integradas
+python -m pytest               # 196 pruebas: 69 unitarias y 127 integradas
 streamlit run app_streamlit.py # tablero con mapa interactivo
 ```
 

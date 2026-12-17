@@ -6,7 +6,6 @@ Ejecutar con:  streamlit run app_streamlit.py
 from __future__ import annotations
 
 import sys
-from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -26,11 +25,11 @@ COLOR = {P.DESCANSO_INSUFICIENTE: "🔴", P.DESCANSO_ADECUADO: "🟢", P.DESCANS
 
 
 @st.cache_data
-def cargar_todo(fecha_referencia: date):
+def cargar_todo():
     registros = cargar_dataset(DATOS / "dataset_prueba.csv")
     resultados = evaluar(registros)
     potreros = pradera.estado_potreros([r for r in registros if not r.es_sintetico])
-    rotaciones = pradera.estado_rotaciones(potreros, fecha_referencia)
+    rotaciones = pradera.estado_rotaciones(potreros)
     backlog = cargar_tabla(DATOS / "sprint_backlog.csv", ("fecha_terminacion",))
     registro = cargar_tabla(DATOS / "registro_diario.csv", ("fecha",))
     tabla_bd = seguimiento.burndown(backlog, registro, P.SPRINT_1)
@@ -76,7 +75,7 @@ def bateria_html(rotacion: str, dias: float, nivel: float, clasificacion: str) -
     )
 
 
-def vista_mapa(rotaciones: pd.DataFrame, potreros: pd.DataFrame, fecha_referencia: date):
+def vista_mapa(rotaciones: pd.DataFrame, potreros: pd.DataFrame):
     st.subheader("Mapa semaforizado del descanso")
     eleccion = st.radio("Ver el color", ["Por rotación", "Por potrero"], horizontal=True)
     vista = mapa.VISTA_ROTACION if eleccion == "Por rotación" else mapa.VISTA_POTRERO
@@ -98,7 +97,7 @@ def vista_mapa(rotaciones: pd.DataFrame, potreros: pd.DataFrame, fecha_referenci
     tooltip = {"html": (
         "<b>{potrero}</b> · rotación {rotacion}<br/>"
         "Área del polígono: {area_poligono_ha} ha<br/>"
-        "Último descanso: {descanso_dias} días (reingreso {fecha_reingreso})<br/>"
+        "Último descanso: {descanso_dias} días, del {inicio_descanso} al {fecha_reingreso} (época {epoca_descanso})<br/>"
         "Potrero: {clasificacion_potrero}<br/>"
         "Rotación: {descanso_rotacion_dias} días · {clasificacion_rotacion}")}
     st.pydeck_chart(pdk.Deck(layers=capas, tooltip=tooltip, map_style="light",
@@ -106,9 +105,9 @@ def vista_mapa(rotaciones: pd.DataFrame, potreros: pd.DataFrame, fecha_referenci
     st.caption("🔴 Descanso Insuficiente (sobrepastoreo) · 🟢 Adecuado · 🟡 Excesivo (subpastoreo) · "
                "⚪ Sin dato. Pase el cursor por un potrero para ver su detalle.")
 
-    st.markdown("**Batería de descanso por rotación** (llena = alcanzó el mínimo de la época)")
+    st.markdown("**Batería de descanso por rotación** (llena = alcanzó el mínimo de la época en que empezó el descanso)")
     for fila in rotaciones.itertuples():
-        nivel = mapa.nivel_bateria(fila.descanso_promedio_dias, fecha_referencia)
+        nivel = mapa.nivel_bateria(fila.descanso_promedio_dias, fila.epoca_descanso)
         st.markdown(bateria_html(fila.rotacion, fila.descanso_promedio_dias, nivel, fila.clasificacion),
                     unsafe_allow_html=True)
 
@@ -116,7 +115,7 @@ def vista_mapa(rotaciones: pd.DataFrame, potreros: pd.DataFrame, fecha_referenci
 def vista_pradera(rotaciones: pd.DataFrame, potreros: pd.DataFrame):
     st.subheader("Estado del descanso")
     st.caption("Rotación: suma del último descanso de sus potreros ÷ número de potreros, "
-               "clasificada con la época de la fecha de referencia.")
+               "clasificada con la época en que empezó el descanso de la mayoría de sus potreros.")
     vista = rotaciones.copy()
     vista.insert(0, "semáforo", vista["clasificacion"].map(COLOR))
     st.dataframe(vista, hide_index=True, use_container_width=True)
@@ -154,15 +153,17 @@ def vista_registros(resultados: pd.DataFrame):
 def main():
     st.set_page_config(page_title="Gestión inteligente de praderas", layout="wide")
     st.title("Gestión inteligente de praderas · Proyecto Ganadero 01")
-    fecha_referencia = st.sidebar.date_input("Fecha de referencia", value=date(2026, 12, 15))
-    st.sidebar.caption(f"Época: {P.epoca(fecha_referencia)}")
-    resultados, potreros, rotaciones, tabla_bd, metricas, cambios, impedimentos = cargar_todo(fecha_referencia)
+    st.sidebar.markdown("**Regla de la época del descanso**")
+    st.sidebar.caption("El descanso se juzga con la época del día en que empezó (salida del lote): "
+                       "desde el 25-nov con los límites de la época seca (45/65 días) y desde el "
+                       "25-abr con los de la lluviosa (30/50 días).")
+    resultados, potreros, rotaciones, tabla_bd, metricas, cambios, impedimentos = cargar_todo()
 
     pestana_sprint, pestana_mapa, pestana_pradera, pestana_registros = st.tabs(["Sprint", "Mapa", "Pradera", "Registros"])
     with pestana_sprint:
         vista_sprint(tabla_bd, metricas, cambios, impedimentos)
     with pestana_mapa:
-        vista_mapa(rotaciones, potreros, fecha_referencia)
+        vista_mapa(rotaciones, potreros)
     with pestana_pradera:
         vista_pradera(rotaciones, potreros)
     with pestana_registros:

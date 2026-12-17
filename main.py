@@ -23,13 +23,10 @@ def main() -> None:
     parser.add_argument("--salida", default="salidas", help="Carpeta donde se guardan los resultados.")
     parser.add_argument("--fecha-corte", default=P.FECHA_CORTE_PRUEBAS.isoformat(),
                         help="Fechas posteriores se rechazan como futuras (AAAA-MM-DD).")
-    parser.add_argument("--fecha-referencia", default="2026-12-15",
-                        help="Fecha para clasificar el estado actual de las rotaciones (AAAA-MM-DD).")
     args = parser.parse_args()
 
     info = ejecutar(args.datos, args.salida,
-                    fecha_corte=date.fromisoformat(args.fecha_corte),
-                    fecha_referencia=date.fromisoformat(args.fecha_referencia))
+                    fecha_corte=date.fromisoformat(args.fecha_corte))
 
     s, p = info["scrum"], info["pradera"]
     print("Seguimiento del Sprint 1")

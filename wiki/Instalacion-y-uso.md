@@ -24,7 +24,6 @@ Opciones:
 | `--datos` | `datos` | Carpeta con los CSV de entrada |
 | `--salida` | `salidas` | Carpeta donde se guardan los resultados |
 | `--fecha-corte` | `2027-04-30` | Un registro con fecha posterior se rechaza como fecha futura |
-| `--fecha-referencia` | `2026-12-15` | Fecha cuya época se usa para clasificar el estado actual de las rotaciones |
 
 Salida en pantalla:
 

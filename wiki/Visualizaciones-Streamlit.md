@@ -4,7 +4,7 @@
 streamlit run app_streamlit.py
 ```
 
-El tablero tiene cuatro pestañas y una barra lateral con la **fecha de referencia** (define la época con la que se clasifica el estado actual de las rotaciones).
+El tablero tiene cuatro pestañas y una barra lateral que recuerda la **regla de la época del descanso** (se juzga con la época del día en que empezó, con corte el 25-nov y el 25-abr).
 
 | Pestaña | Qué muestra |
 |---|---|

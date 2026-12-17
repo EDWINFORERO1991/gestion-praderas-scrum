@@ -20,14 +20,19 @@ Los parámetros los definió el propietario del producto (ingeniero agrónomo) y
 
 ## Clasificación del descanso
 
-El descanso es el número de días entre la salida del lote de un potrero y su siguiente ingreso. Se clasifica con la época de la **fecha de reingreso**.
+El descanso es el número de días entre la salida del lote de un potrero y su siguiente ingreso. Se clasifica con la época del **día en que empezó** (la salida del lote), con un corte anticipado:
+
+- Un descanso que empieza entre el **25 de noviembre y el 24 de abril** se juzga con los límites de la época seca.
+- Uno que empieza entre el **25 de abril y el 24 de noviembre** se juzga con los de la época lluviosa.
+
+Así se evita una falsa alarma: un descanso que empezó con lluvia no se juzga con la regla de la época seca solo porque el reingreso cae después del 1 de diciembre. Ejemplo: el lote sale el 24-nov y reingresa el 30-dic, con 36 días; se juzga con la época lluviosa y es adecuado.
 
 | Época | Descanso Insuficiente (Sobrepastoreo) | Descanso Adecuado (Pastoreo Óptimo) | Descanso Excesivo (Subpastoreo) |
 |---|---|---|---|
 | Lluviosa | menos de 30 días | 30 a 49 días | 50 días o más |
 | Seca | menos de 45 días | 45 a 64 días | 65 días o más |
 
-**Vista por rotación:** suma del último descanso de cada potrero ÷ número de potreros, clasificada con la época de la fecha de referencia. Sirve para rotaciones de cualquier tamaño (4, 5 o 16 potreros). La **vista por potrero** conserva la clasificación de cada potrero, porque un promedio puede esconder un potrero que se degrada.
+**Vista por rotación:** suma del último descanso de cada potrero ÷ número de potreros, clasificada con la época en que empezó el descanso de la mayoría de sus potreros (si hay empate, la época seca, que es más exigente). Sirve para rotaciones de cualquier tamaño (4, 5 o 16 potreros). La **vista por potrero** conserva la clasificación de cada potrero, porque un promedio puede esconder un potrero que se degrada.
 
 ## Reglas de registro
 

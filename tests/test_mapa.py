@@ -136,3 +136,14 @@ def test_perimetro_contiene_el_centro_de_los_potreros(poligonos):
     lons = [p[0] for p in anillo]
     lats = [p[1] for p in anillo]
     assert min(lons) <= lon <= max(lons) and min(lats) <= lat <= max(lats)
+
+
+def test_potrero_ocupado_lleva_borde_negro_y_texto_de_situacion():
+    potreros = POTREROS.assign(situacion=["Ocupado", "En descanso"], lote=["L-R01", None],
+                               desde=["2026-12-06", "2026-12-06"], dias_en_descanso=[None, 9])
+    salida = M.colorear(_geojson("P1-R01PE", "P2-R01PE"), potreros, ROTACIONES)
+    ocupado, libre = (f["properties"] for f in salida["features"])
+    assert ocupado["borde"] == M.BORDE_OCUPADO and ocupado["ancho_borde"] == 3
+    assert ocupado["situacion"] == "Ocupado por L-R01 desde 2026-12-06"
+    assert libre["borde"] == M.BORDE_LIBRE
+    assert libre["situacion"] == "En descanso desde 2026-12-06 (9 días)"

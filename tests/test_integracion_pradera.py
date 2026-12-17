@@ -5,6 +5,8 @@ validaciones -> indicadores -> resultado, y compara cada registro con el
 resultado esperado de la Matriz de Data Prueba (Actividad 04).
 """
 
+from datetime import date
+
 import pytest
 
 from praderas import parametros as P
@@ -57,3 +59,29 @@ def test_estado_de_rotaciones_al_cambio_de_epoca():
     assert (potreros["epoca_descanso"] == "lluviosa").all()
     assert (potreros["clasificacion"] == P.DESCANSO_ADECUADO).all()
     assert (rotaciones["clasificacion"] == P.DESCANSO_ADECUADO).all()
+
+
+# --- Estado en una fecha de consulta (mapa de la HU05) ------------------------
+
+HISTORIA = [r for r in REGISTROS if not r.es_sintetico]
+
+
+def test_estado_al_inicio_no_tiene_descansos_y_cuatro_potreros_ocupados():
+    potreros = pradera.estado_potreros(HISTORIA, date(2026, 5, 5))
+    assert potreros["ultimo_descanso_dias"].isna().all()
+    assert (potreros["situacion"] == "Ocupado").sum() == 4      # un lote por rotación
+    assert pradera.estado_rotaciones(potreros).empty
+
+
+def test_estado_el_1_de_agosto_usa_solo_los_movimientos_hasta_esa_fecha():
+    potreros = pradera.estado_potreros(HISTORIA, date(2026, 8, 1)).set_index("potrero")
+    p1 = potreros.loc["P1-R01PE"]
+    assert p1["ultimo_descanso_dias"] == 43 and p1["epoca_descanso"] == "lluviosa"
+    assert p1["situacion"] == "En descanso" and p1["dias_en_descanso"] == 25
+    assert (potreros["situacion"] == "Ocupado").sum() == 4
+
+
+def test_el_estado_cambia_con_la_fecha_de_consulta():
+    agosto = pradera.estado_potreros(HISTORIA, date(2026, 8, 1)).set_index("potrero")
+    octubre = pradera.estado_potreros(HISTORIA, date(2026, 10, 30)).set_index("potrero")
+    assert agosto.loc["P1-R01PE", "fecha_reingreso"] < octubre.loc["P1-R01PE", "fecha_reingreso"]

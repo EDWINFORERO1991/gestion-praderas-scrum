@@ -90,6 +90,8 @@ def vista_mapa(rotaciones: pd.DataFrame, potreros: pd.DataFrame):
     capa = mapa.colorear(mapa.cargar_geojson(DATOS / "potreros_pg01.geojson"), potreros, rotaciones, vista)
     perimetro = mapa.cargar_geojson(DATOS / "perimetro_pg01.geojson")
     lat, lon = mapa.centro_mapa(capa)
+    ocupados = {"type": "FeatureCollection",
+                "features": [f for f in capa["features"] if f["properties"]["ancho_borde"] > 1]}
     etiquetas = [{"texto": f["properties"]["potrero"].replace("PE", ""),
                   "posicion": f["properties"]["centroide"]} for f in capa["features"]]
 
@@ -97,9 +99,10 @@ def vista_mapa(rotaciones: pd.DataFrame, potreros: pd.DataFrame):
         pdk.Layer("GeoJsonLayer", perimetro, stroked=True, filled=False,
                   get_line_color=[60, 60, 60], line_width_min_pixels=2),
         pdk.Layer("GeoJsonLayer", capa, pickable=True, stroked=True, filled=True,
-                  get_fill_color="properties.color", get_line_color="properties.borde",
-                  get_line_width="properties.ancho_borde", line_width_units="pixels",
-                  auto_highlight=True),
+                  get_fill_color="properties.color", get_line_color=[255, 255, 255],
+                  line_width_min_pixels=1, auto_highlight=True),
+        pdk.Layer("GeoJsonLayer", ocupados, stroked=True, filled=False,
+                  get_line_color=mapa.BORDE_OCUPADO, line_width_min_pixels=3),
         pdk.Layer("TextLayer", etiquetas, get_position="posicion", get_text="texto",
                   get_size=12, get_color=[20, 20, 20]),
     ]

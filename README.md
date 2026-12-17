@@ -2,6 +2,11 @@
 
 Algoritmo en Python para el proyecto **Gestión inteligente de praderas** (Proyecto Ganadero 01, finca PG01), desarrollado en el espacio académico *Gestión de Proyectos* de la Maestría en Análisis de Datos y Sistemas Inteligentes (Universidad Santo Tomás).
 
+**Enlaces**
+
+- Aplicación en línea (Streamlit): https://gestion-praderas-pg01.streamlit.app
+- Documentación (wiki): https://github.com/EDWINFORERO1991/gestion-praderas-scrum/wiki
+
 Tiene dos módulos:
 
 | Módulo | Qué hace |

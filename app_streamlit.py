@@ -40,7 +40,7 @@ def cargar_todo(fecha_referencia: date):
 
 
 def vista_sprint(tabla_bd: pd.DataFrame, metricas: dict, cambios: pd.DataFrame, impedimentos: pd.DataFrame):
-    st.subheader("Seguimiento del Sprint 1 (30-nov al 13-dic-2026)")
+    st.subheader("Seguimiento del Sprint 1 (30-nov al 12-dic-2026)")
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Avance", f"{metricas['avance_porcentual']} %")
     c2.metric("Tareas terminadas", f"{metricas['tareas_terminadas']} de {metricas['tareas_totales']}")

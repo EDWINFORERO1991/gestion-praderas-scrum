@@ -1,0 +1,5 @@
+id,fecha,tarea,descripcion,impacto_h,accion,responsable,estado
+I-01,2026-11-30,TA-01-01-01,"No había cartografía del predio: hubo que levantar los polígonos en campo, tomando vértices.",4,Recorrido de campo en 3 jornadas de 2 h,Técnico Agropecuario,Cerrado
+I-02,2026-12-11,TA-01-02-01,La definición de fórmulas y parámetros tomó más de lo estimado.,1.5,"Se completó en una sesión de 3,5 h",Edwin Forero,Cerrado
+I-03,2026-12-13,TA-01-02-02 a TA-01-03-04,Seis tareas no se iniciaron antes del cierre del sprint.,12,Vuelven al Product Backlog y se replanifican para el Sprint 2,Edwin Forero,Abierto
+BP-01,2026-12-09,TA-01-01-02,"Buena práctica: la verificación de cobertura se hizo en moto, porque el terreno lo permite.",-2,Mantener el recorrido en moto para las verificaciones,Técnico Agropecuario,—

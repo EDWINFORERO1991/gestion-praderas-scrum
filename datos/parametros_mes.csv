@@ -1,0 +1,13 @@
+mes,nombre,epoca,altura_min_ingreso_cm,altura_min_salida_cm
+1,enero,seca,29,17
+2,febrero,seca,27,16
+3,marzo,seca,25,15
+4,abril,seca,30,17
+5,mayo,lluviosa,35,20
+6,junio,lluviosa,35,20
+7,julio,lluviosa,35,20
+8,agosto,lluviosa,35,20
+9,septiembre,lluviosa,35,20
+10,octubre,lluviosa,35,20
+11,noviembre,lluviosa,33,19
+12,diciembre,seca,31,18

@@ -1,0 +1,7 @@
+fecha,codigo,responsable,horario,horas,que_se_hizo,observacion
+2026-11-30,TA-01-01-01,Técnico Agropecuario,Sin dato,2,Recorrido de campo: toma de vértices de los potreros,No había cartografía del predio (ver I-01)
+2026-12-03,TA-01-01-01,Técnico Agropecuario,Sin dato,2,Recorrido de campo: toma de vértices de los potreros,
+2026-12-07,TA-01-01-01,Técnico Agropecuario,Sin dato,2,Cierre de polígonos y cálculo de áreas; tarea terminada,
+2026-12-09,TA-01-01-02,Técnico Agropecuario,Sin dato,1,Verificación de cobertura en moto; tarea terminada,Buena práctica: el terreno permite recorrerlo en moto
+2026-12-09,TA-01-01-03,Edwin Forero (desarrollador),Sin dato,0.5,"Carga del catálogo: ID, rotación y área útil; tarea terminada",
+2026-12-11,TA-01-02-01,Edwin Forero (desarrollador),14:00–17:30,3.5,Definición de fórmulas y parámetros; tarea terminada,"Tomó 1,5 h más de lo estimado (ver I-02)"

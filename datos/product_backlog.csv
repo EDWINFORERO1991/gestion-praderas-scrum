@@ -1,0 +1,9 @@
+hu,epica,historia,prioridad,puntos,sprint
+HU01,E1,Catálogo de fincas rotaciones y potreros con área útil,Alta,5,1
+HU02,E2,Registro de movimientos y ajustes sin conexión,Alta,8,2
+HU03,E2,Sincronización automática sin duplicados,Alta,8,3
+HU04,E3,Cálculo de indicadores y alertas por potrero,Alta,5,1
+HU05,E3,Mapa semaforizado por rotación y por potrero,Media,13,Versión 2.0
+HU06,E2,Carga del último pesaje desde Multibovinos,Alta,3,2
+HU07,E3,Exportación de datos en CSV,Baja,2,1
+HU08,E3,Recomendación de carga según el descanso,Alta,5,3

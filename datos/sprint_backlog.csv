@@ -1,0 +1,11 @@
+codigo,hu,tarea,responsable,estimado_h,real_h,fecha_terminacion,estado
+TA-01-01-01,HU01,Levantar en campo los polígonos de los potreros (vértices) y calcular su área,Técnico Agropecuario,2,6,2026-12-07,Done
+TA-01-01-02,HU01,Verificar en campo el área útil (cobertura) de cada potrero,Técnico Agropecuario,3,1,2026-12-09,Done
+TA-01-01-03,HU01,"Cargar el catálogo (ID, rotación y área útil) en una tabla de datos",Edwin Forero (desarrollador),1,0.5,2026-12-09,Done
+TA-01-02-01,HU04,"Definir las fórmulas (carga, ocupación, descanso, crecimiento y altura de salida), 1 UGG = 450 kg y reglas de alerta",Edwin Forero (desarrollador),2,3.5,2026-12-11,Done
+TA-01-02-02,HU04,Programar en Python el cálculo de indicadores y alertas,Edwin Forero (desarrollador),4,,,To Do
+TA-01-02-03,HU07,Programar la exportación a CSV,Edwin Forero (desarrollador),1,,,To Do
+TA-01-03-01,HU04,Construir la matriz de datos de prueba,Edwin Forero (desarrollador),2,,,To Do
+TA-01-03-02,HU04,Escribir y correr las pruebas unitarias,Edwin Forero (desarrollador),2,,,To Do
+TA-01-03-03,HU07,"Correr la prueba integrada: catálogo, cálculo y exportación",Edwin Forero (desarrollador),2,,,To Do
+TA-01-03-04,HU04,Comparar los resultados con un cálculo manual en Excel,Edwin Forero (desarrollador),1,,,To Do

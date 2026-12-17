@@ -1,8 +1,6 @@
 """Pruebas del mapa semaforizado (HU05): unitarias con un cuadrado de prueba
 e integradas con los 16 polígonos reales de la finca PG01."""
 
-from datetime import date
-
 import pandas as pd
 import pytest
 
@@ -10,6 +8,7 @@ from praderas import mapa as M
 from praderas import parametros as P
 from praderas import pradera
 from conftest import DATOS
+
 
 # Cuadrado de 100 m x 100 m (1 ha) cerca del ecuador.
 LADO = 100 / 111_320
@@ -24,9 +23,11 @@ def _geojson(*potreros):
 
 POTREROS = pd.DataFrame([
     {"potrero": "P1-R01PE", "rotacion": "R01PE", "ultimo_descanso_dias": 38,
-     "fecha_reingreso": "2026-11-24", "clasificacion": P.DESCANSO_ADECUADO},
+     "inicio_descanso": "2026-10-17", "fecha_reingreso": "2026-11-24", "epoca_descanso": "lluviosa",
+     "clasificacion": P.DESCANSO_ADECUADO},
     {"potrero": "P2-R01PE", "rotacion": "R01PE", "ultimo_descanso_dias": 20,
-     "fecha_reingreso": "2026-12-06", "clasificacion": P.DESCANSO_INSUFICIENTE},
+     "inicio_descanso": "2026-11-16", "fecha_reingreso": "2026-12-06", "epoca_descanso": "lluviosa",
+     "clasificacion": P.DESCANSO_INSUFICIENTE},
 ])
 ROTACIONES = pd.DataFrame([
     {"rotacion": "R01PE", "potreros": 2, "descanso_promedio_dias": 29.0,
@@ -35,6 +36,7 @@ ROTACIONES = pd.DataFrame([
 
 
 # --- Unitarias ---------------------------------------------------------------
+
 
 def test_area_de_un_cuadrado_de_una_hectarea():
     assert M.area_ha(CUADRADO) == pytest.approx(1.0, rel=0.01)
@@ -74,19 +76,24 @@ def test_vista_desconocida_se_rechaza():
         M.colorear(_geojson("P1-R01PE"), POTREROS, ROTACIONES, "finca")
 
 
-@pytest.mark.parametrize("dias, fecha, esperado", [
-    (45, date(2026, 12, 15), 1.0),     # seca: alcanzó el mínimo de 45 días
-    (36, date(2026, 12, 15), 0.8),     # seca: 36 / 45
-    (15, date(2026, 6, 15), 0.5),      # lluviosa: 15 / 30
-    (80, date(2026, 6, 15), 1.0),      # nunca pasa de lleno
+@pytest.mark.parametrize("dias, epoca, esperado", [
+    (45, "seca", 1.0),         # alcanzó el mínimo de 45 días
+    (36, "seca", 0.8),         # 36 / 45
+    (15, "lluviosa", 0.5),     # 15 / 30
+    (80, "lluviosa", 1.0),     # nunca pasa de lleno
 ])
-def test_nivel_de_la_bateria_de_descanso(dias, fecha, esperado):
-    assert M.nivel_bateria(dias, fecha) == pytest.approx(esperado)
+
+
+def test_nivel_de_la_bateria_de_descanso(dias, epoca, esperado):
+    assert M.nivel_bateria(dias, epoca) == pytest.approx(esperado)
 
 
 # --- Integradas con los polígonos reales -----------------------------------
 
+
 @pytest.fixture(scope="module")
+
+
 def poligonos():
     return M.cargar_geojson(DATOS / "potreros_pg01.geojson")
 
@@ -110,16 +117,16 @@ def test_area_util_del_catalogo_no_supera_el_area_del_poligono(poligonos, regist
 def test_mapa_completo_con_el_estado_calculado(poligonos, registros):
     reales = [r for r in registros if not r.es_sintetico]
     potreros = pradera.estado_potreros(reales)
-    rotaciones = pradera.estado_rotaciones(potreros, date(2026, 12, 15))
+    rotaciones = pradera.estado_rotaciones(potreros)
     for vista in (M.VISTA_POTRERO, M.VISTA_ROTACION):
         salida = M.colorear(poligonos, potreros, rotaciones, vista)
         for elemento in salida["features"]:
             props = elemento["properties"]
             assert props["clasificacion"] != M.SIN_DATO, props["potrero"]
             assert props["color"][:3] == M.COLOR_RGB[props["clasificacion"]]
-    # Las cuatro rotaciones están en Descanso Insuficiente en la época seca.
+    # Sin falsa alarma por el cambio de época: las cuatro rotaciones quedan en verde.
     salida = M.colorear(poligonos, potreros, rotaciones, M.VISTA_ROTACION)
-    assert {f["properties"]["clasificacion"] for f in salida["features"]} == {P.DESCANSO_INSUFICIENTE}
+    assert {f["properties"]["clasificacion"] for f in salida["features"]} == {P.DESCANSO_ADECUADO}
 
 
 def test_perimetro_contiene_el_centro_de_los_potreros(poligonos):

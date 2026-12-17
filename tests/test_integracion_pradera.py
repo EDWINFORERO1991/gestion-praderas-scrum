@@ -44,13 +44,16 @@ def test_los_errores_graves_se_rechazan():
 def test_resumen_cuenta_todo():
     r = resumen(RESULTADOS.reset_index())
     assert r["aceptados"] + r["rechazados"] == 115
-    assert r["por_codigo"]["DESCANSO_INSUFICIENTE"] >= 16
+    assert r["por_codigo"]["DESCANSO_INSUFICIENTE"] == 8   # solo descansos cortos reales, sin falsa alarma
 
 
-def test_estado_de_rotaciones_en_epoca_seca():
+def test_estado_de_rotaciones_al_cambio_de_epoca():
     historia = [r for r in REGISTROS if not r.es_sintetico]
     potreros = pradera.estado_potreros(historia)
-    rotaciones = pradera.estado_rotaciones(potreros, P.FECHA_CORTE_PRUEBAS.replace(year=2026, month=12, day=15))
+    rotaciones = pradera.estado_rotaciones(potreros)
     assert len(potreros) == 16 and len(rotaciones) == 4
-    # Con 4 potreros y 12 días de ocupación el descanso (~36 d) no alcanza los 45 d de la época seca.
-    assert (rotaciones["clasificacion"] == P.DESCANSO_INSUFICIENTE).all()
+    # Los 16 últimos descansos empezaron entre el 6-oct y el 24-nov: se juzgan con la
+    # época lluviosa y sus 36 a 41 días son adecuados, aunque el reingreso sea en diciembre.
+    assert (potreros["epoca_descanso"] == "lluviosa").all()
+    assert (potreros["clasificacion"] == P.DESCANSO_ADECUADO).all()
+    assert (rotaciones["clasificacion"] == P.DESCANSO_ADECUADO).all()

@@ -1,6 +1,6 @@
 """Pruebas unitarias de las reglas de la pradera (descanso, salida, ingreso, carga)."""
 
-from datetime import date
+from datetime import date, timedelta
 
 import pandas as pd
 import pytest
@@ -11,7 +11,11 @@ from praderas import pradera
 LLUVIA, SECA = date(2026, 6, 1), date(2026, 12, 15)
 
 
-@pytest.mark.parametrize("dias, fecha, esperado", [
+def _reingreso(inicio: date, dias: int) -> date:
+    return inicio + timedelta(days=dias)
+
+
+@pytest.mark.parametrize("dias, inicio, esperado", [
     (29, LLUVIA, P.DESCANSO_INSUFICIENTE),   # límite inferior lluvioso
     (30, LLUVIA, P.DESCANSO_ADECUADO),
     (49, LLUVIA, P.DESCANSO_ADECUADO),
@@ -21,8 +25,26 @@ LLUVIA, SECA = date(2026, 6, 1), date(2026, 12, 15)
     (64, SECA, P.DESCANSO_ADECUADO),
     (65, SECA, P.DESCANSO_EXCESIVO),
 ])
-def test_clasificar_descanso_en_los_limites(dias, fecha, esperado):
-    assert pradera.clasificar_descanso(dias, fecha) == esperado
+def test_clasificar_descanso_en_los_limites(dias, inicio, esperado):
+    assert pradera.clasificar_descanso(dias, _reingreso(inicio, dias)) == esperado
+
+
+@pytest.mark.parametrize("inicio, esperado", [
+    (date(2026, 11, 24), "lluviosa"),        # último día que se juzga con lluviosa
+    (date(2026, 11, 25), "seca"),            # corte anticipado de la época seca
+    (date(2027, 1, 15), "seca"),
+    (date(2027, 4, 24), "seca"),             # último día que se juzga con seca
+    (date(2027, 4, 25), "lluviosa"),         # corte anticipado de la época lluviosa
+])
+def test_epoca_del_descanso_segun_el_dia_en_que_empieza(inicio, esperado):
+    assert P.epoca_descanso(inicio) == esperado
+
+
+def test_descanso_que_empieza_en_lluvia_no_alarma_al_pasar_al_1_de_diciembre():
+    # Salió el 24-nov y reingresa el 30-dic: 36 días juzgados con la época lluviosa.
+    assert pradera.clasificar_descanso(36, date(2026, 12, 30)) == P.DESCANSO_ADECUADO
+    # Salió el 25-nov y reingresa el 31-dic: ya se juzga con la época seca.
+    assert pradera.clasificar_descanso(36, date(2026, 12, 31)) == P.DESCANSO_INSUFICIENTE
 
 
 def test_descanso_negativo_genera_error():
@@ -80,10 +102,11 @@ def test_rotacion_promedia_el_ultimo_descanso_de_sus_potreros():
     potreros = pd.DataFrame({
         "potrero": ["P1", "P2", "P3", "P4"], "rotacion": ["R01"] * 4,
         "ultimo_descanso_dias": [25, 38, 42, 55],
+        "epoca_descanso": ["lluviosa"] * 4,
         "clasificacion": [P.DESCANSO_INSUFICIENTE, P.DESCANSO_ADECUADO,
                           P.DESCANSO_ADECUADO, P.DESCANSO_EXCESIVO],
     })
-    fila = pradera.estado_rotaciones(potreros, LLUVIA).iloc[0]
+    fila = pradera.estado_rotaciones(potreros).iloc[0]
     assert fila["descanso_promedio_dias"] == 40.0          # (25 + 38 + 42 + 55) / 4
     assert fila["clasificacion"] == P.DESCANSO_ADECUADO    # el promedio esconde dos potreros
     assert fila["potreros_en_alerta"] == 2                 # por eso existe la vista por potrero
@@ -91,6 +114,15 @@ def test_rotacion_promedia_el_ultimo_descanso_de_sus_potreros():
 
 def test_rotacion_de_16_potreros():
     potreros = pd.DataFrame({"potrero": [f"P{i}" for i in range(16)], "rotacion": ["R09"] * 16,
-                             "ultimo_descanso_dias": [40] * 16,
+                             "ultimo_descanso_dias": [40] * 16, "epoca_descanso": ["lluviosa"] * 16,
                              "clasificacion": [P.DESCANSO_ADECUADO] * 16})
-    assert pradera.estado_rotaciones(potreros, LLUVIA).iloc[0]["potreros"] == 16
+    assert pradera.estado_rotaciones(potreros).iloc[0]["potreros"] == 16
+
+
+@pytest.mark.parametrize("epocas, esperada", [
+    (["lluviosa", "lluviosa", "lluviosa", "seca"], "lluviosa"),   # mayoría
+    (["seca", "seca", "seca", "lluviosa"], "seca"),
+    (["seca", "seca", "lluviosa", "lluviosa"], "seca"),           # empate: la más exigente
+])
+def test_epoca_de_la_rotacion_es_la_de_la_mayoria(epocas, esperada):
+    assert pradera.epoca_rotacion(epocas) == esperada

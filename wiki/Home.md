@@ -17,8 +17,8 @@ En los sistemas ganaderos de la altillanura del Vichada, las decisiones de rotac
 
 - **Sprint 1:** 4 de 10 tareas terminadas, avance de 40 %, velocidad de 5 de 12 puntos y 12 h que vuelven al Product Backlog. El Burndown calculado es idéntico al de la plantilla de Excel.
 - **Pradera:** los 115 registros cumplen su resultado esperado; 8 casos sintéticos se rechazan por errores graves. Los 16 últimos descansos empezaron en la época lluviosa y sus 36 a 41 días son **adecuados**; las cuatro rotaciones quedan en verde.
-- **Pruebas:** 196 pruebas superadas (69 unitarias y 127 integradas).
-- **Mapa:** los 16 potreros de la finca, dibujados con sus polígonos reales y coloreados por el estado del descanso, por rotación o por potrero.
+- **Pruebas:** 200 pruebas superadas (70 unitarias y 130 integradas).
+- **Mapa:** los 16 potreros de la finca, dibujados con sus polígonos reales y coloreados por el estado del descanso, por rotación o por potrero, en la fecha de consulta que se elija.
 
 ## Páginas
 

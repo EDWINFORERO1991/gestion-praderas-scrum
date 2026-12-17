@@ -6,6 +6,7 @@ Ejecutar con:  streamlit run app_streamlit.py
 from __future__ import annotations
 
 import sys
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -25,10 +26,17 @@ COLOR = {P.DESCANSO_INSUFICIENTE: "🔴", P.DESCANSO_ADECUADO: "🟢", P.DESCANS
 
 
 @st.cache_data
-def cargar_todo():
+def rango_de_fechas() -> tuple[date, date]:
+    """Primer y último movimiento real: límites del selector de fecha."""
+    fechas = [r.fecha for r in cargar_dataset(DATOS / "dataset_prueba.csv") if not r.es_sintetico and r.fecha]
+    return min(fechas), max(fechas)
+
+
+@st.cache_data
+def cargar_todo(fecha_consulta: date):
     registros = cargar_dataset(DATOS / "dataset_prueba.csv")
     resultados = evaluar(registros)
-    potreros = pradera.estado_potreros([r for r in registros if not r.es_sintetico])
+    potreros = pradera.estado_potreros([r for r in registros if not r.es_sintetico], fecha_consulta)
     rotaciones = pradera.estado_rotaciones(potreros)
     backlog = cargar_tabla(DATOS / "sprint_backlog.csv", ("fecha_terminacion",))
     registro = cargar_tabla(DATOS / "registro_diario.csv", ("fecha",))
@@ -89,21 +97,24 @@ def vista_mapa(rotaciones: pd.DataFrame, potreros: pd.DataFrame):
         pdk.Layer("GeoJsonLayer", perimetro, stroked=True, filled=False,
                   get_line_color=[60, 60, 60], line_width_min_pixels=2),
         pdk.Layer("GeoJsonLayer", capa, pickable=True, stroked=True, filled=True,
-                  get_fill_color="properties.color", get_line_color=[255, 255, 255],
-                  line_width_min_pixels=1, auto_highlight=True),
+                  get_fill_color="properties.color", get_line_color="properties.borde",
+                  get_line_width="properties.ancho_borde", line_width_units="pixels",
+                  auto_highlight=True),
         pdk.Layer("TextLayer", etiquetas, get_position="posicion", get_text="texto",
                   get_size=12, get_color=[20, 20, 20]),
     ]
     tooltip = {"html": (
         "<b>{potrero}</b> · rotación {rotacion}<br/>"
         "Área del polígono: {area_poligono_ha} ha<br/>"
-        "Último descanso: {descanso_dias} días, del {inicio_descanso} al {fecha_reingreso} (época {epoca_descanso})<br/>"
+        "En la fecha de consulta: {situacion}<br/>"
+        "Último descanso completo: {descanso_dias} días, del {inicio_descanso} al {fecha_reingreso} (época {epoca_descanso})<br/>"
         "Potrero: {clasificacion_potrero}<br/>"
         "Rotación: {descanso_rotacion_dias} días · {clasificacion_rotacion}")}
     st.pydeck_chart(pdk.Deck(layers=capas, tooltip=tooltip, map_style="light",
                              initial_view_state=pdk.ViewState(latitude=lat, longitude=lon, zoom=13.5)))
     st.caption("🔴 Descanso Insuficiente (sobrepastoreo) · 🟢 Adecuado · 🟡 Excesivo (subpastoreo) · "
-               "⚪ Sin dato. Pase el cursor por un potrero para ver su detalle.")
+               "⚪ Sin descanso completo a esa fecha. Borde negro: el lote está adentro ese día. "
+               "Pase el cursor por un potrero para ver su detalle.")
 
     st.markdown("**Batería de descanso por rotación** (llena = alcanzó el mínimo de la época en que empezó el descanso)")
     for fila in rotaciones.itertuples():
@@ -153,11 +164,16 @@ def vista_registros(resultados: pd.DataFrame):
 def main():
     st.set_page_config(page_title="Gestión inteligente de praderas", layout="wide")
     st.title("Gestión inteligente de praderas · Proyecto Ganadero 01")
+    primera, ultima = rango_de_fechas()
+    fecha_consulta = st.sidebar.date_input("Fecha de consulta", value=ultima,
+                                           min_value=primera, max_value=ultima)
+    st.sidebar.caption("El mapa y las tablas muestran el estado de cada potrero ese día, "
+                       "con los movimientos registrados hasta esa fecha.")
     st.sidebar.markdown("**Regla de la época del descanso**")
     st.sidebar.caption("El descanso se juzga con la época del día en que empezó (salida del lote): "
                        "desde el 25-nov con los límites de la época seca (45/65 días) y desde el "
                        "25-abr con los de la lluviosa (30/50 días).")
-    resultados, potreros, rotaciones, tabla_bd, metricas, cambios, impedimentos = cargar_todo()
+    resultados, potreros, rotaciones, tabla_bd, metricas, cambios, impedimentos = cargar_todo(fecha_consulta)
 
     pestana_sprint, pestana_mapa, pestana_pradera, pestana_registros = st.tabs(["Sprint", "Mapa", "Pradera", "Registros"])
     with pestana_sprint:

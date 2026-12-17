@@ -8,6 +8,10 @@ El archivo `datos/dataset_prueba.csv` tiene **115 registros** de la Matriz de Da
 | Ajustes proyectados (AJ-*) | 8 | Traslados y salidas de animales |
 | Casos sintéticos (SIN-*) | 27 | Casos extremos o erróneos creados para las pruebas |
 
+## Polígonos de los potreros
+
+`datos/potreros_pg01.geojson` tiene los 16 potreros (P1 a P4 de las rotaciones R01PE a R04PE), levantados en campo y exportados de KML a GeoJSON (WGS84). Cada polígono mide 8,5 ha; el área útil del catálogo (5,95 a 8,41 ha) descuenta lo que no es pradera. `datos/perimetro_pg01.geojson` es el límite de la finca.
+
 Cada registro trae su **resultado esperado** (columna `caso_esperado`). La prueba integrada lo traduce a códigos con `casos.py` y lo compara con lo que calcula el algoritmo.
 
 ## Técnicas de diseño de pruebas (ISTQB)

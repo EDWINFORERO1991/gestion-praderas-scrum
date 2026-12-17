@@ -1,8 +1,8 @@
 # Pruebas
 
-Se usa **pytest**. Resultado: **172 pruebas superadas** (`salidas/resultado_pruebas.txt`).
+Se usa **pytest**. Resultado: **187 pruebas superadas** (`salidas/resultado_pruebas.txt`).
 
-## Pruebas unitarias (49)
+## Pruebas unitarias (60)
 
 Cada una revisa una regla aislada con datos mínimos.
 
@@ -11,15 +11,17 @@ Cada una revisa una regla aislada con datos mínimos.
 | `test_parametros.py` | 7 | Cambio de época el 1-dic y el 1-may, alturas por mes, mes inválido, 49 puntos del backlog |
 | `test_pradera.py` | 21 | Límites del descanso (29/30/49/50 y 44/45/64/65), semáforo de salida (20; 19,9; 18; 17,9), ingreso igual al mínimo, carga, área 0, ocupaciones, descanso previo, rotación de 4 y de 16 potreros |
 | `test_validaciones.py` | 13 | Fecha futura, domingo, franjas horarias, animales negativos, conteo, parámetros del mes, potrero inexistente, área 0, alturas imposibles, datos faltantes, flujo del lote y ajustes |
+| `test_mapa.py` (unitarias) | 11 | Área de un cuadrado de 1 ha, centroide, color por potrero y por rotación, potrero sin dato en gris, que no se altere el GeoJSON original, vista desconocida y nivel de la batería de descanso |
 | `test_seguimiento.py` | 8 | Días hábiles del Sprint 1, Burndown que solo baja con Done, velocidad, métricas, cambios y comparación de backlogs, sprints restantes y recomendaciones |
 
-## Pruebas integradas (123)
+## Pruebas integradas (127)
 
 Recorren el camino completo: archivo CSV → lectura → reglas → indicadores → salidas.
 
 | Archivo | Pruebas | Qué revisa |
 |---|---|---|
 | `test_integracion_pradera.py` | 120 | Los 115 registros, uno por uno, contra su resultado esperado; que ningún registro real se rechace; que los errores graves sí; el resumen y el estado de las cuatro rotaciones |
+| `test_mapa.py` (integradas) | 4 | Que haya un polígono por cada uno de los 16 potreros del data set, que el área útil del catálogo no supere el área del polígono, el mapa completo en las dos vistas y que el perímetro contenga los potreros |
 | `test_integracion_scrum.py` | 3 | Que el Burndown calculado sea idéntico al de la plantilla de Excel, las métricas del Sprint 1 y que la ejecución completa genere los siete archivos de salida |
 
 ## Hallazgos de las pruebas (mejora continua)

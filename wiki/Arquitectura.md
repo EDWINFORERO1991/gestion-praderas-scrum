@@ -12,6 +12,9 @@ flowchart LR
     C --> G[reporte.py<br/>CSV, PNG y reporte.md]
     F --> G
     G --> H[app_streamlit.py<br/>visualizaciones]
+    E --> M[mapa.py<br/>polígonos + semáforo]
+    K[datos/*.geojson] --> M
+    M --> H
 ```
 
 ## Módulos (`src/praderas/`)
@@ -25,6 +28,7 @@ flowchart LR
 | `motor.py` | Combina las reglas: arma la historia real, evalúa cada registro y aplica la regla de máximo dos movimientos por día. |
 | `casos.py` | Traduce el "resultado esperado" de la Matriz de Data Prueba a códigos para compararlo en la prueba integrada. |
 | `seguimiento.py` | Burndown Chart, velocidad, métricas, cambios del backlog, comparación de versiones del backlog y recomendaciones. |
+| `mapa.py` | Une los polígonos de los potreros (GeoJSON) con el estado del descanso y asigna el color según la vista: por rotación o por potrero. Calcula el área del polígono, el centroide de la etiqueta y el nivel de la batería de descanso. |
 | `reporte.py` | Ejecución completa y generación de las salidas. |
 
 ## Decisiones de diseño

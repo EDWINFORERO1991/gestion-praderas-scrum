@@ -27,11 +27,11 @@
 - Casos que cumplen el resultado esperado: 115 de 115
 
 ### Hallazgos por código
-- DESCANSO_INSUFICIENTE: 19
 - FLUJO_INCONSISTENTE: 19
 - MAX_MOVIMIENTOS_DIA: 18
 - DOMINGO: 11
 - SALIDA_ROJO: 9
+- DESCANSO_INSUFICIENTE: 8
 - AJUSTE_SALIDA: 8
 - SALIDA_AMARILLO: 7
 - HORA_SIN_DATO: 5
@@ -57,8 +57,8 @@
 - CONTEO_DIFERENTE: 1
 
 ### Estado por rotación (promedio del último descanso)
-rotacion  potreros  descanso_promedio_dias                         clasificacion  potreros_en_alerta
-   R01PE         4                    37.0 Descanso Insuficiente (Sobrepastoreo)                   3
-   R02PE         4                    36.8 Descanso Insuficiente (Sobrepastoreo)                   3
-   R03PE         4                    36.0 Descanso Insuficiente (Sobrepastoreo)                   2
-   R04PE         4                    39.2 Descanso Insuficiente (Sobrepastoreo)                   3
+rotacion  potreros  descanso_promedio_dias epoca_descanso                       clasificacion  potreros_en_alerta
+   R01PE         4                    37.0       lluviosa Descanso Adecuado (Pastoreo Óptimo)                   0
+   R02PE         4                    36.8       lluviosa Descanso Adecuado (Pastoreo Óptimo)                   0
+   R03PE         4                    36.0       lluviosa Descanso Adecuado (Pastoreo Óptimo)                   0
+   R04PE         4                    39.2       lluviosa Descanso Adecuado (Pastoreo Óptimo)                   0

@@ -1,5 +1,5 @@
-rotacion,potreros,descanso_promedio_dias,clasificacion,potreros_en_alerta
-R01PE,4,37.0,Descanso Insuficiente (Sobrepastoreo),3
-R02PE,4,36.8,Descanso Insuficiente (Sobrepastoreo),3
-R03PE,4,36.0,Descanso Insuficiente (Sobrepastoreo),2
-R04PE,4,39.2,Descanso Insuficiente (Sobrepastoreo),3
+rotacion,potreros,descanso_promedio_dias,epoca_descanso,clasificacion,potreros_en_alerta
+R01PE,4,37.0,lluviosa,Descanso Adecuado (Pastoreo Óptimo),0
+R02PE,4,36.8,lluviosa,Descanso Adecuado (Pastoreo Óptimo),0
+R03PE,4,36.0,lluviosa,Descanso Adecuado (Pastoreo Óptimo),0
+R04PE,4,39.2,lluviosa,Descanso Adecuado (Pastoreo Óptimo),0

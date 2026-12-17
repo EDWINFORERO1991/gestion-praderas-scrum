@@ -91,7 +91,9 @@ def colorear(geojson: dict, potreros: pd.DataFrame, rotaciones: pd.DataFrame,
         props["area_poligono_ha"] = round(area_ha(anillo), 2)
         props["centroide"] = centroide(anillo)
         props["descanso_dias"] = _texto(estado_p, "ultimo_descanso_dias")
+        props["inicio_descanso"] = _texto(estado_p, "inicio_descanso")
         props["fecha_reingreso"] = _texto(estado_p, "fecha_reingreso")
+        props["epoca_descanso"] = _texto(estado_p, "epoca_descanso")
         props["clasificacion_potrero"] = estado_p["clasificacion"] if estado_p else SIN_DATO
         props["descanso_rotacion_dias"] = _texto(estado_r, "descanso_promedio_dias")
         props["clasificacion_rotacion"] = estado_r["clasificacion"] if estado_r else SIN_DATO
@@ -101,10 +103,10 @@ def colorear(geojson: dict, potreros: pd.DataFrame, rotaciones: pd.DataFrame,
     return salida
 
 
-def nivel_bateria(descanso_dias: float, fecha_referencia) -> float:
+def nivel_bateria(descanso_dias: float, epoca: str) -> float:
     """Llenado de la "batería" de una rotación: descanso actual frente al
-    mínimo adecuado de la época (1.0 = alcanzó el mínimo)."""
-    minimo, _ = P.DESCANSO_EPOCA[P.epoca(fecha_referencia)]
+    mínimo adecuado de la época del descanso (1.0 = alcanzó el mínimo)."""
+    minimo, _ = P.DESCANSO_EPOCA[epoca]
     return max(0.0, min(1.0, descanso_dias / minimo))
 
 

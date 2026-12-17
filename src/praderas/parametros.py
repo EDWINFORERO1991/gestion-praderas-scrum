@@ -53,6 +53,23 @@ MOTIVOS_TRASLADO = {"traslado a otro lote"}
 MOTIVOS_RECLASIFICACION = {"reclasificación", "reclasificacion"}
 
 
+# Época que se usa para juzgar un descanso: la del día en que el lote SALE del
+# potrero (inicio del descanso), con un corte anticipado de 6 días. Así un
+# descanso que empezó con lluvia no se juzga con la regla de la época seca solo
+# porque el reingreso cae después del 1-dic (evita la falsa alarma del cambio
+# de época). Definido por el propietario del producto el 16-dic-2026.
+INICIO_DESCANSO_SECA = (11, 25)       # (mes, día): desde el 25-nov se juzga con seca
+INICIO_DESCANSO_LLUVIOSA = (4, 25)    # desde el 25-abr se juzga con lluviosa
+
+
+def epoca_descanso(inicio: date) -> str:
+    """Época con la que se juzga un descanso según el día en que empezó."""
+    mes_dia = (inicio.month, inicio.day)
+    if mes_dia >= INICIO_DESCANSO_SECA or mes_dia < INICIO_DESCANSO_LLUVIOSA:
+        return "seca"
+    return "lluviosa"
+
+
 def epoca(fecha: date) -> str:
     """Devuelve 'seca' o 'lluviosa' según el mes de la fecha."""
     return "seca" if fecha.month in MESES_SECA else "lluviosa"

@@ -90,7 +90,8 @@ def evaluar_registro(r: Registro, historia: list[Registro], ocupaciones, catalog
                 fila.update(descanso_dias=dias, clasificacion_descanso=clase)
                 if clase == P.DESCANSO_INSUFICIENTE:
                     hallazgos.append(V.Hallazgo("DESCANSO_INSUFICIENTE", "ALERTA",
-                                                f"{clase}: {dias} días en época {P.epoca(r.fecha)}."))
+                                                f"{clase}: {dias} días; el descanso empezó en época "
+                                                f"{P.epoca_descanso(pradera.inicio_descanso(dias, r.fecha))}."))
                 elif clase == P.DESCANSO_EXCESIVO:
                     hallazgos.append(V.Hallazgo("DESCANSO_EXCESIVO", "ALERTA",
                                                 f"{clase}: {dias} días en época {P.epoca(r.fecha)}."))

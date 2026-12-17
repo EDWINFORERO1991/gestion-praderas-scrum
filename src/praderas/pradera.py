@@ -8,7 +8,8 @@ resultado sin leer archivos ni modificar nada. Así cada regla se prueba sola
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from collections import Counter
+from datetime import date, timedelta
 from typing import Iterable, Optional
 
 import pandas as pd
@@ -19,15 +20,26 @@ from .datos import Registro
 
 # --- Reglas individuales ------------------------------------------------------
 
-def clasificar_descanso(dias: float, fecha_reingreso: date) -> str:
-    """Clasifica el descanso según la época de la fecha de reingreso.
+def inicio_descanso(dias: int, fecha_reingreso: date) -> date:
+    """Día en que empezó el descanso: el reingreso menos los días de descanso."""
+    return fecha_reingreso - timedelta(days=int(dias))
 
+
+def clasificar_descanso(dias: float, fecha_reingreso: date) -> str:
+    """Clasifica el descanso con los límites de la época en que EMPEZÓ.
+
+    La época sale de ``parametros.epoca_descanso`` (corte el 25-nov y el 25-abr).
     Lluviosa: < 30 Insuficiente, 30-49 Adecuado, >= 50 Excesivo.
     Seca:     < 45 Insuficiente, 45-64 Adecuado, >= 65 Excesivo.
     """
     if dias is None or dias < 0:
         raise ValueError("El descanso debe ser un número de días mayor o igual a 0.")
-    minimo, alerta_largo = P.DESCANSO_EPOCA[P.epoca(fecha_reingreso)]
+    return clasificar_con_epoca(dias, P.epoca_descanso(inicio_descanso(dias, fecha_reingreso)))
+
+
+def clasificar_con_epoca(dias: float, epoca: str) -> str:
+    """Compara los días de descanso con los límites de una época dada."""
+    minimo, alerta_largo = P.DESCANSO_EPOCA[epoca]
     if dias < minimo:
         return P.DESCANSO_INSUFICIENTE
     if dias >= alerta_largo:
@@ -123,31 +135,43 @@ def estado_potreros(historia: list[Registro]) -> pd.DataFrame:
             if anterior.salida is not None:
                 ultimo = ((siguiente.entrada - anterior.salida).days, siguiente.entrada)
         rotacion = potrero.split("-", 1)[1] if "-" in potrero else ""
-        fila = {"potrero": potrero, "rotacion": rotacion,
-                "ultimo_descanso_dias": None, "fecha_reingreso": None, "clasificacion": None}
+        fila = {"potrero": potrero, "rotacion": rotacion, "ultimo_descanso_dias": None,
+                "inicio_descanso": None, "fecha_reingreso": None, "epoca_descanso": None,
+                "clasificacion": None}
         if ultimo:
-            fila.update(ultimo_descanso_dias=ultimo[0], fecha_reingreso=ultimo[1],
+            inicio = inicio_descanso(ultimo[0], ultimo[1])
+            fila.update(ultimo_descanso_dias=ultimo[0], inicio_descanso=inicio,
+                        fecha_reingreso=ultimo[1], epoca_descanso=P.epoca_descanso(inicio),
                         clasificacion=clasificar_descanso(ultimo[0], ultimo[1]))
         filas.append(fila)
     return pd.DataFrame(filas)
 
 
-def estado_rotaciones(potreros: pd.DataFrame, fecha_referencia: date) -> pd.DataFrame:
+def epoca_rotacion(epocas: Iterable[str]) -> str:
+    """Época de la rotación: la de la mayoría de los descansos de sus potreros.
+    Si hay empate se usa la seca, que es la más exigente."""
+    conteo = Counter(epocas)
+    return "seca" if conteo["seca"] >= conteo["lluviosa"] else "lluviosa"
+
+
+def estado_rotaciones(potreros: pd.DataFrame) -> pd.DataFrame:
     """Vista por rotación: suma del último descanso de sus potreros / número de potreros.
 
-    El promedio se clasifica con los límites de la época de la fecha de
-    referencia (la época actual). Sirve para rotaciones de cualquier tamaño.
+    El promedio se clasifica con la época en que empezó el descanso de la
+    mayoría de sus potreros (empate: seca). Sirve para rotaciones de cualquier tamaño.
     """
     con_dato = potreros.dropna(subset=["ultimo_descanso_dias"])
     filas = []
     for rotacion, grupo in con_dato.groupby("rotacion"):
         promedio = round(grupo["ultimo_descanso_dias"].sum() / len(grupo), 1)
         en_alerta = int((grupo["clasificacion"] != P.DESCANSO_ADECUADO).sum())
+        epoca = epoca_rotacion(grupo["epoca_descanso"])
         filas.append({
             "rotacion": rotacion,
             "potreros": len(grupo),
             "descanso_promedio_dias": promedio,
-            "clasificacion": clasificar_descanso(promedio, fecha_referencia),
+            "epoca_descanso": epoca,
+            "clasificacion": clasificar_con_epoca(promedio, epoca),
             "potreros_en_alerta": en_alerta,
         })
     return pd.DataFrame(filas)

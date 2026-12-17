@@ -16,7 +16,6 @@ from .motor import evaluar, resumen
 
 def ejecutar(carpeta_datos: str | Path, carpeta_salida: str | Path,
              fecha_corte: date = P.FECHA_CORTE_PRUEBAS,
-             fecha_referencia: date = date(2026, 12, 15),
              calendario: P.CalendarioSprint = P.SPRINT_1,
              grafico: bool = True) -> dict:
     """Corre los dos módulos y guarda los resultados. Devuelve un resumen."""
@@ -30,7 +29,7 @@ def ejecutar(carpeta_datos: str | Path, carpeta_salida: str | Path,
                                           zip(resultados["codigos"], resultados["caso_esperado"])]
     historia = [r for r in registros if not r.es_sintetico]
     potreros = pradera.estado_potreros(historia)
-    rotaciones = pradera.estado_rotaciones(potreros, fecha_referencia)
+    rotaciones = pradera.estado_rotaciones(potreros)
 
     # 2. Módulo de seguimiento Scrum
     backlog = cargar_tabla(datos / "sprint_backlog.csv", ("fecha_terminacion",))

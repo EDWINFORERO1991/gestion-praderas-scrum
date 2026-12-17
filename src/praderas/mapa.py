@@ -31,6 +31,8 @@ COLOR_RGB = {
     P.DESCANSO_EXCESIVO: [254, 196, 79],      # amarillo: subpastoreo
 }
 COLOR_SIN_DATO = [160, 160, 160]              # gris: potrero sin estado calculado
+BORDE_OCUPADO = [20, 20, 20]                  # borde negro: el lote está adentro
+BORDE_LIBRE = [255, 255, 255]
 SIN_DATO = "Sin dato"
 
 
@@ -94,9 +96,13 @@ def colorear(geojson: dict, potreros: pd.DataFrame, rotaciones: pd.DataFrame,
         props["inicio_descanso"] = _texto(estado_p, "inicio_descanso")
         props["fecha_reingreso"] = _texto(estado_p, "fecha_reingreso")
         props["epoca_descanso"] = _texto(estado_p, "epoca_descanso")
-        props["clasificacion_potrero"] = estado_p["clasificacion"] if estado_p else SIN_DATO
+        props["clasificacion_potrero"] = _texto(estado_p, "clasificacion")
         props["descanso_rotacion_dias"] = _texto(estado_r, "descanso_promedio_dias")
-        props["clasificacion_rotacion"] = estado_r["clasificacion"] if estado_r else SIN_DATO
+        props["clasificacion_rotacion"] = _texto(estado_r, "clasificacion")
+        props["situacion"] = _situacion(estado_p)
+        ocupado = bool(estado_p) and estado_p.get("situacion") == "Ocupado"
+        props["borde"] = BORDE_OCUPADO if ocupado else BORDE_LIBRE
+        props["ancho_borde"] = 3 if ocupado else 1
         clave = "clasificacion_rotacion" if vista == VISTA_ROTACION else "clasificacion_potrero"
         props["clasificacion"] = props[clave]
         props["color"] = COLOR_RGB.get(props["clasificacion"], COLOR_SIN_DATO) + [190]
@@ -110,7 +116,20 @@ def nivel_bateria(descanso_dias: float, epoca: str) -> float:
     return max(0.0, min(1.0, descanso_dias / minimo))
 
 
+def _situacion(estado: dict | None) -> str:
+    """Texto de lo que pasa con el potrero en la fecha de consulta."""
+    if not estado or not estado.get("situacion"):
+        return SIN_DATO
+    if estado["situacion"] == "Ocupado":
+        return f"Ocupado por {estado['lote']} desde {estado['desde']}"
+    dias = estado.get("dias_en_descanso")
+    if dias is None or pd.isna(dias):
+        return f"En descanso desde {estado['desde']}"
+    return f"En descanso desde {estado['desde']} ({int(dias)} días)"
+
+
 def _texto(estado: dict | None, campo: str) -> str:
-    if not estado or pd.isna(estado.get(campo)):
+    valor = estado.get(campo) if estado else None
+    if valor is None or (not isinstance(valor, str) and pd.isna(valor)):
         return SIN_DATO
     return str(estado[campo])

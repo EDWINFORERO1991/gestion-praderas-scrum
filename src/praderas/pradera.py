@@ -124,8 +124,16 @@ def descanso_previo(ocupaciones: list[Ocupacion], potrero: str, fecha: date) -> 
 
 # --- Estado actual de potreros y rotaciones (insumo del mapa, HU05) -----------
 
-def estado_potreros(historia: list[Registro]) -> pd.DataFrame:
-    """Último descanso completo de cada potrero y su clasificación."""
+def estado_potreros(historia: list[Registro], fecha_consulta: Optional[date] = None) -> pd.DataFrame:
+    """Estado de cada potrero en la fecha de consulta.
+
+    Solo se usan los movimientos hasta esa fecha (sin fecha: toda la historia).
+    Para cada potrero devuelve su último descanso completo y su clasificación,
+    y qué pasa ese día: "Ocupado" (el lote está adentro) o "En descanso" con
+    los días que lleva descansando.
+    """
+    if fecha_consulta is not None:
+        historia = [r for r in historia if r.fecha and r.fecha <= fecha_consulta]
     ocupaciones = construir_ocupaciones(historia)
     filas = []
     for potrero in sorted({o.potrero for o in ocupaciones}):
@@ -143,8 +151,19 @@ def estado_potreros(historia: list[Registro]) -> pd.DataFrame:
             fila.update(ultimo_descanso_dias=ultimo[0], inicio_descanso=inicio,
                         fecha_reingreso=ultimo[1], epoca_descanso=P.epoca_descanso(inicio),
                         clasificacion=clasificar_descanso(ultimo[0], ultimo[1]))
+        fila.update(_situacion_en_fecha(propias[-1], fecha_consulta))
         filas.append(fila)
     return pd.DataFrame(filas)
+
+
+def _situacion_en_fecha(ultima: Ocupacion, fecha_consulta: Optional[date]) -> dict:
+    """Qué pasa con el potrero en la fecha de consulta, según su última ocupación."""
+    if ultima.salida is None:
+        return {"situacion": "Ocupado", "lote": ultima.lote, "desde": ultima.entrada,
+                "dias_en_descanso": None}
+    dias = (fecha_consulta - ultima.salida).days if fecha_consulta else None
+    return {"situacion": "En descanso", "lote": None, "desde": ultima.salida,
+            "dias_en_descanso": dias}
 
 
 def epoca_rotacion(epocas: Iterable[str]) -> str:
@@ -174,4 +193,6 @@ def estado_rotaciones(potreros: pd.DataFrame) -> pd.DataFrame:
             "clasificacion": clasificar_con_epoca(promedio, epoca),
             "potreros_en_alerta": en_alerta,
         })
-    return pd.DataFrame(filas)
+    columnas = ["rotacion", "potreros", "descanso_promedio_dias", "epoca_descanso",
+                "clasificacion", "potreros_en_alerta"]
+    return pd.DataFrame(filas, columns=columnas)
